@@ -1505,9 +1505,16 @@ button.pressed {
 
 .dialog {
   max-width: 100%;
-  max-height: calc(100vh - var(--taskbar-h) - 24px);
-  overflow: auto;
+  max-height: calc(100dvh - var(--taskbar-h) - 24px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   box-shadow: var(--bevel-out), 4px 4px 0 rgba(0, 0, 0, 0.25);
+}
+
+.dialog .window-body {
+  overflow: auto;
+  min-height: 0;
 }
 
 .dialog-content {
@@ -1519,6 +1526,8 @@ button.pressed {
 
 .dialog-text {
   flex: 1;
+  min-width: 0;
+  width: 100%;
   line-height: 1.5;
 }
 
@@ -2421,6 +2430,89 @@ button.pressed {
     text-align: left;
   }
 
+  .boot-logo {
+    gap: 10px;
+  }
+
+  .boot-name {
+    font-size: 46px;
+  }
+
+  .boot-name sup {
+    font-size: 18px;
+    margin-left: 6px;
+  }
+
+  .boot-small {
+    font-size: 12px;
+  }
+
+  .welcome-hero {
+    padding: 20px 14px 16px;
+  }
+
+  .welcome-tag {
+    font-size: 12px;
+    letter-spacing: 2px;
+  }
+
+  .dialog-content {
+    padding: 4px 0;
+    gap: 10px;
+  }
+
+  .painting-detail-img {
+    max-width: 210px;
+    margin: 0 auto;
+  }
+
+  .cd-detail-cover {
+    max-width: 190px;
+    margin: 0 auto;
+  }
+
+  .win-menubar span {
+    padding: 2px 4px;
+  }
+
+  .win .status-bar {
+    flex-wrap: wrap;
+  }
+
+  .win .status-bar-field {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .explorer-toolbar,
+  .ie-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .explorer-toolbar button,
+  .ie-toolbar button {
+    min-width: 0;
+    padding: 0 8px;
+  }
+
+  .wmp-lcd {
+    order: -1;
+    flex: 1 1 100%;
+  }
+
+  .links-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ie-paint-main {
+    height: 280px;
+  }
+
+  .ie-paint-canvas img {
+    max-height: 248px;
+  }
+
   .taskbar-tasks {
     display: none;
   }
@@ -2492,11 +2584,18 @@ button.pressed {
     flex-direction: row;
     align-items: center;
     padding: 8px 12px;
+    gap: 10px;
+  }
+
+  .wizard-logo {
+    font-size: 16px;
   }
 
   .wizard-steps {
     flex-direction: row;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 10px;
   }
 }
 
