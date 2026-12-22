@@ -389,31 +389,15 @@ function CartPage({ cart }) {
 }
 
 function CheckoutWizard({ cart }) {
-  const [step, setStep] = useState(1); // 1: Shipping, 2: Review, 3: Payment
-  const [shipping, setShipping] = useState({
-    name: '',
-    phone: '',
-    email: '',
-    address: '',
-    city: '',
-    state: 'Delhi',
-    pincode: '',
-  });
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [status, setStatus] = useState(null); // null | sending | sent | error
   const [error, setError] = useState('');
-  const [preorderStatus, setPreorderStatus] = useState(null); // null | sending | sent | error
 
-  if (preorderStatus === 'sent') {
-    return (
-      <Dialog title="Pre-order Placed" icon="info" onClose={() => { setPreorderStatus(null); navigate('/shop'); }}>
-        Thanks! Your pre-order has been received. We'll email you at {shipping.email} to confirm and arrange payment.
-      </Dialog>
-    );
-  }
-
-  if (cart.count === 0) {
+  if (cart.count === 0 && status !== 'sent') {
     return (
       <div className="ie-cart-empty">
-        <p>Your cart is empty. Add items before checking out.</p>
+        <p>Your cart is empty. Add items before pre-ordering.</p>
         <button className="default" onClick={() => navigate('/shop')}>
           Back to Shop
         </button>
@@ -421,179 +405,72 @@ function CheckoutWizard({ cart }) {
     );
   }
 
-  const setField = (k) => (e) => {
-    setError('');
-    setShipping((s) => ({ ...s, [k]: e.target.value }));
-  };
+  if (status === 'sent') {
+    return (
+      <Dialog title="Pre-order Placed" icon="info" onClose={() => { setStatus(null); navigate('/shop'); }}>
+        Thanks! Your pre-order has been received. We'll email you at {email} to confirm and arrange payment.
+      </Dialog>
+    );
+  }
 
-  const nextFromShipping = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    if (!shipping.name.trim() || !shipping.phone.trim() || !shipping.email.trim() || !shipping.address.trim() || !shipping.city.trim() || !shipping.pincode.trim()) {
-      return setError('Please fill in all shipping fields.');
+    setError('');
+    if (!name.trim() || !email.trim()) return setError('Please enter your name and email.');
+    setStatus('sending');
+    const orderSummary = cart.items.map((i) => `${i.title} x ${i.qty} = ${formatPrice(i.price * i.qty)}`).join(' | ');
+    const encode = (data) => new URLSearchParams(data).toString();
+    try {
+      const res = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: encode({
+          'form-name': 'preorder',
+          name: name.trim(),
+          email: email.trim(),
+          items: orderSummary,
+          total: formatPrice(cart.total),
+        }),
+      });
+      if (!res.ok) throw new Error(res.statusText);
+      setStatus('sent');
+      cart.clear();
+    } catch {
+      setStatus('error');
     }
-    if (!/^\d{6}$/.test(shipping.pincode.trim())) {
-      return setError('Please enter a valid 6-digit Indian PIN code.');
-    }
-    setStep(2);
   };
 
   return (
     <div className="wizard window">
       <div className="title-bar">
-        <div className="title-bar-text">VARK Shop Checkout Wizard — Step {step} of 3</div>
+        <div className="title-bar-text">VARK Shop Pre-order</div>
       </div>
       <div className="window-body wizard-body">
-        <div className="wizard-sidebar">
-          <div className="wizard-logo">
-            <span>{site.artist}</span>
-            <small>98</small>
+        <div className="wizard-content" style={{ width: '100%' }}>
+          <h3>Place a Pre-order</h3>
+          <p className="wizard-sub">Payments aren't live yet. Submit your name and email and we'll reach out to confirm and arrange payment.</p>
+          <div className="wizard-review-box sunken-panel" style={{ marginBottom: 12 }}>
+            <p><b>Order:</b> {cart.items.map((i) => `${i.title} × ${i.qty}`).join(', ')}</p>
+            <p><b>Total:</b> {formatPrice(cart.total)}</p>
           </div>
-          <ol className="wizard-steps">
-            <li className={step === 1 ? 'active' : step > 1 ? 'done' : ''}>1. Shipping (India)</li>
-            <li className={step === 2 ? 'active' : step > 2 ? 'done' : ''}>2. Review Order</li>
-            <li className={step === 3 ? 'active' : ''}>3. Payment</li>
-          </ol>
-        </div>
-
-        <div className="wizard-content">
-          {step === 1 && (
-            <form id="checkout-shipping" onSubmit={nextFromShipping}>
-              <h3>Shipping Address ({shop.shippingRegion})</h3>
-              <p className="wizard-sub">Enter your delivery details. Currently shipping across India.</p>
-              <div className="wizard-form">
-                <label>Full Name *</label>
-                <input required value={shipping.name} onChange={setField('name')} placeholder="Your full name" />
-                <label>Phone *</label>
-                <input required type="tel" value={shipping.phone} onChange={setField('phone')} placeholder="10-digit mobile number" />
-                <label>Email *</label>
-                <input required type="email" value={shipping.email} onChange={setField('email')} placeholder="you@example.com" />
-                <label>Address *</label>
-                <input required value={shipping.address} onChange={setField('address')} placeholder="House / Flat no., Street, Locality" />
-                <label>City *</label>
-                <input required value={shipping.city} onChange={setField('city')} placeholder="e.g. New Delhi" />
-                <label>State *</label>
-                <select value={shipping.state} onChange={setField('state')}>
-                  {INDIAN_STATES.map((st) => (
-                    <option key={st} value={st}>
-                      {st}
-                    </option>
-                  ))}
-                </select>
-                <label>PIN Code *</label>
-                <input required value={shipping.pincode} onChange={setField('pincode')} placeholder="6-digit PIN" maxLength={6} />
-              </div>
-              {error && <p className="wizard-error">{error}</p>}
-            </form>
-          )}
-
-          {step === 2 && (
-            <div>
-              <h3>Review Your Order</h3>
-              <div className="wizard-review-box sunken-panel">
-                <p>
-                  <b>Deliver to:</b> {shipping.name} ({shipping.phone})
-                  <br />
-                  {shipping.address}, {shipping.city}, {shipping.state} – {shipping.pincode}
-                  <br />
-                  {shipping.email}
-                </p>
-                <hr />
-                <table className="wizard-review-table">
-                  <tbody>
-                    {cart.items.map((i) => (
-                      <tr key={i.key}>
-                        <td>
-                          {i.title} × {i.qty}
-                        </td>
-                        <td align="right">{formatPrice(i.price * i.qty)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot>
-                    <tr>
-                      <td>
-                        <b>Total ({shop.shippingRegion})</b>
-                      </td>
-                      <td align="right">
-                        <b>{formatPrice(cart.total)}</b>
-                      </td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
+          <form onSubmit={submit}>
+            <input type="hidden" name="form-name" value="preorder" />
+            <p hidden><label>Don't fill: <input name="bot-field" /></label></p>
+            <div className="wizard-form">
+              <label>Name *</label>
+              <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" />
+              <label>Email *</label>
+              <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
             </div>
-          )}
-
-          {step === 3 && (
-            <div>
-              <h3>Pre-order Confirmation</h3>
-              <p className="wizard-sub">Payments are not live yet. Place a pre-order and we'll email you to confirm and arrange payment.</p>
-              <form
-                name="preorder"
-                method="POST"
-                data-netlify="true"
-                netlify-honeypot="bot-field"
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  setPreorderStatus('sending');
-                  const orderSummary = cart.items.map((i) => `${i.title} x ${i.qty} = ${formatPrice(i.price * i.qty)}`).join(' | ');
-                  const encode = (data) => new URLSearchParams(data).toString();
-                  try {
-                    const res = await fetch('/', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                      body: encode({
-                        'form-name': 'preorder',
-                        name: shipping.name,
-                        email: shipping.email,
-                        phone: shipping.phone,
-                        address: `${shipping.address}, ${shipping.city}, ${shipping.state} - ${shipping.pincode}`,
-                        items: orderSummary,
-                        total: formatPrice(cart.total),
-                      }),
-                    });
-                    if (!res.ok) throw new Error(res.statusText);
-                    setPreorderStatus('sent');
-                    cart.clear();
-                  } catch {
-                    setPreorderStatus('error');
-                  }
-                }}
-              >
-                <input type="hidden" name="form-name" value="preorder" />
-                <p hidden><label>Don't fill: <input name="bot-field" /></label></p>
-                <div className="wizard-form">
-                  <label>Name *</label>
-                  <input required value={shipping.name} readOnly />
-                  <label>Email *</label>
-                  <input required type="email" value={shipping.email} readOnly />
-                </div>
-                <div className="wizard-payment-box sunken-panel">
-                  <p><b>Order:</b> {cart.items.map((i) => `${i.title} × ${i.qty}`).join(', ')}</p>
-                  <p><b>Total:</b> {formatPrice(cart.total)}</p>
-                </div>
-                <button type="submit" className="default" disabled={preorderStatus === 'sending'}>
-                  {preorderStatus === 'sending' ? 'Submitting...' : 'Place Pre-order'}
-                </button>
-                {preorderStatus === 'error' && <p className="wizard-error">Could not submit. Please try again.</p>}
-              </form>
+            {error && <p className="wizard-error">{error}</p>}
+            {status === 'error' && <p className="wizard-error">Could not submit. Please try again.</p>}
+            <div className="wizard-footer">
+              <button type="submit" className="default" disabled={status === 'sending'}>
+                {status === 'sending' ? 'Submitting...' : 'Place Pre-order'}
+              </button>
+              <button type="button" onClick={() => navigate('/shop/cart')}>Cancel</button>
             </div>
-          )}
-
-          <div className="wizard-footer">
-            {step > 1 && <button onClick={() => setStep((s) => s - 1)}>&lt; Back</button>}
-            {step === 1 && (
-              <button type="submit" form="checkout-shipping" className="default">
-                Next &gt;
-              </button>
-            )}
-            {step === 2 && (
-              <button className="default" onClick={() => setStep(3)}>
-                Next &gt;
-              </button>
-            )}
-            <button onClick={() => navigate('/shop/cart')}>Cancel</button>
-          </div>
+          </form>
         </div>
       </div>
     </div>
