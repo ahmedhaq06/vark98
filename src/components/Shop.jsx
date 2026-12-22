@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import Icon from './Icon.jsx';
+import Dialog from './Dialog.jsx';
 import { TOOLS, ToolGlyph } from './Paintings.jsx';
 import { paintings } from '../data/paintings.js';
 import { cds } from '../data/cds.js';
@@ -399,6 +400,15 @@ function CheckoutWizard({ cart }) {
     pincode: '',
   });
   const [error, setError] = useState('');
+  const [preorderStatus, setPreorderStatus] = useState(null); // null | sending | sent | error
+
+  if (preorderStatus === 'sent') {
+    return (
+      <Dialog title="Pre-order Placed" icon="info" onClose={() => { setPreorderStatus(null); navigate('/shop'); }}>
+        Thanks! Your pre-order has been received. We'll email you at {shipping.email} to confirm and arrange payment.
+      </Dialog>
+    );
+  }
 
   if (cart.count === 0) {
     return (
@@ -516,17 +526,57 @@ function CheckoutWizard({ cart }) {
 
           {step === 3 && (
             <div>
-              <h3>Payment — {shop.payments.provider}</h3>
-              <div className="wizard-payment-box sunken-panel">
-                <p>
-                  <b>Online payment integration ({shop.payments.provider}) is coming soon.</b>
-                </p>
-                <p>
-                  Once merchant credentials are added, clicking <b>Pay Now</b> will securely redirect you to {shop.payments.provider} (UPI, Cards, NetBanking) for{' '}
-                  <b>{formatPrice(cart.total)}</b>.
-                </p>
-                <p className="muted">No payment has been charged and no order was placed yet.</p>
-              </div>
+              <h3>Pre-order Confirmation</h3>
+              <p className="wizard-sub">Payments are not live yet. Place a pre-order and we'll email you to confirm and arrange payment.</p>
+              <form
+                name="preorder"
+                method="POST"
+                data-netlify="true"
+                netlify-honeypot="bot-field"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setPreorderStatus('sending');
+                  const orderSummary = cart.items.map((i) => `${i.title} x ${i.qty} = ${formatPrice(i.price * i.qty)}`).join(' | ');
+                  const encode = (data) => new URLSearchParams(data).toString();
+                  try {
+                    const res = await fetch('/', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                      body: encode({
+                        'form-name': 'preorder',
+                        name: shipping.name,
+                        email: shipping.email,
+                        phone: shipping.phone,
+                        address: `${shipping.address}, ${shipping.city}, ${shipping.state} - ${shipping.pincode}`,
+                        items: orderSummary,
+                        total: formatPrice(cart.total),
+                      }),
+                    });
+                    if (!res.ok) throw new Error(res.statusText);
+                    setPreorderStatus('sent');
+                    cart.clear();
+                  } catch {
+                    setPreorderStatus('error');
+                  }
+                }}
+              >
+                <input type="hidden" name="form-name" value="preorder" />
+                <p hidden><label>Don't fill: <input name="bot-field" /></label></p>
+                <div className="wizard-form">
+                  <label>Name *</label>
+                  <input required value={shipping.name} readOnly />
+                  <label>Email *</label>
+                  <input required type="email" value={shipping.email} readOnly />
+                </div>
+                <div className="wizard-payment-box sunken-panel">
+                  <p><b>Order:</b> {cart.items.map((i) => `${i.title} × ${i.qty}`).join(', ')}</p>
+                  <p><b>Total:</b> {formatPrice(cart.total)}</p>
+                </div>
+                <button type="submit" className="default" disabled={preorderStatus === 'sending'}>
+                  {preorderStatus === 'sending' ? 'Submitting...' : 'Place Pre-order'}
+                </button>
+                {preorderStatus === 'error' && <p className="wizard-error">Could not submit. Please try again.</p>}
+              </form>
             </div>
           )}
 
@@ -662,7 +712,7 @@ export default function Shop({ path }) {
               <p>
                 <b>Shipping:</b> {shop.shippingRegion}
                 <br />
-                <b>Payments:</b> {shop.payments.provider} (coming soon)
+                <b>Payments:</b> Pre-orders (online payments soon)
               </p>
             </div>
           </aside>
