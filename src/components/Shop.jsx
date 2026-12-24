@@ -446,10 +446,10 @@ function CheckoutWizard({ cart }) {
         <div className="title-bar-text">VARK Shop Pre-order</div>
       </div>
       <div className="window-body wizard-body">
-        <div className="wizard-content" style={{ width: '100%' }}>
+        <div className="wizard-content">
           <h3>Place a Pre-order</h3>
           <p className="wizard-sub">Payments aren't live yet. Submit your name and email and we'll reach out to confirm and arrange payment.</p>
-          <div className="wizard-review-box sunken-panel" style={{ marginBottom: 12 }}>
+          <div className="wizard-review-box sunken-panel">
             <p><b>Order:</b> {cart.items.map((i) => `${i.title} × ${i.qty}`).join(', ')}</p>
             <p><b>Total:</b> {formatPrice(cart.total)}</p>
           </div>
