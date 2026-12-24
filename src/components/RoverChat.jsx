@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { site } from '../config.js';
 
 const LINES = [
+  'VARK your way through LAD !',
   'BOUND4LOVE music video OUT NOW !',
-  'SUNDAYS CD (3 pcs) — VARK & .krishav under PRATIYUG.',
-  '20 original paintings — framed & shipped All India.',
-  '"No creation is larger than the process itself."',
+  '4 beautiful VARK albums for the world !',
+  "VARK is VARKIN' on the 5th album SHAKTI wait for the new world !",
+  'We are getting the payment gateways fixed, nothing for sale at the moment !',
 ];
 
 /** Windows XP Search Companion-style dog in the bottom-right corner. */
