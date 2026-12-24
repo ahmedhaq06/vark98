@@ -21,6 +21,18 @@
       <input name="bot-field" />
     </form>
 
+    <!--
+      Netlify Forms: static copy of the React pre-order form so Netlify detects it at deploy time.
+      Field names must match src/components/Shop.jsx.
+    -->
+    <form name="preorder" netlify netlify-honeypot="bot-field" hidden>
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <input type="text" name="items" />
+      <input type="text" name="total" />
+      <input name="bot-field" />
+    </form>
+
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -62,10 +62,10 @@ function getInitialCategory() {
 }
 
 function ieAddress(path, category) {
-  if (path === '/shop/cart') return 'http://www.vark98.in/shop/cart.asp';
-  if (path === '/shop/checkout') return 'http://www.vark98.in/shop/checkout.asp';
-  if (path.startsWith('/shop/item/')) return `http://www.vark98.in${path}.htm`;
-  return category === 'all' ? 'http://www.vark98.in/shop/index.htm' : `http://www.vark98.in/shop/${category}.htm`;
+  if (path === '/shop/cart') return 'http://www.vark98.com/shop/cart.asp';
+  if (path === '/shop/checkout') return 'http://www.vark98.com/shop/checkout.asp';
+  if (path.startsWith('/shop/item/')) return `http://www.vark98.com${path}.htm`;
+  return category === 'all' ? 'http://www.vark98.com/shop/index.htm' : `http://www.vark98.com/shop/${category}.htm`;
 }
 
 function ProductCard({ item, inCart, onAdd, onView }) {
@@ -426,6 +426,7 @@ function CheckoutWizard({ cart }) {
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: encode({
           'form-name': 'preorder',
+          'bot-field': '',
           name: name.trim(),
           email: email.trim(),
           items: orderSummary,
