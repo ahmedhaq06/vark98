@@ -15,6 +15,7 @@ import RoverChat from './components/RoverChat.jsx';
 import ShutDown from './components/ShutDown.jsx';
 import { CartProvider } from './cart.jsx';
 import { boot, site } from './config.js';
+import { usePageMeta } from './usePageMeta.js';
 import { usePathname } from './router.js';
 
 const BOOT_KEY = 'vark-booted';
@@ -28,6 +29,7 @@ const shouldBoot = () => {
 export default function App() {
   const [phase, setPhase] = useState(shouldBoot() ? 'boot' : 'desktop'); // boot | desktop | off
   const path = usePathname();
+  usePageMeta(path);
   const onShop = path.startsWith('/shop');
 
   const finishBoot = useCallback(() => {

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /shop/cart
+Disallow: /shop/checkout
+
+Sitemap: https://vark98.com/sitemap.xml

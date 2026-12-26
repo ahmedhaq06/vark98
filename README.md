@@ -47,3 +47,22 @@ it stays visible with a SOLD stamp and can't be added to the cart.
 - [ ] Music player final styling (client to supply)
 - [ ] Mobile layout pass
 - [ ] Domain
+
+## SEO
+
+Canonical URL: `https://vark98.com` (site settings live in `src/seo.js`).
+
+- `public/robots.txt` allows crawling and blocks `/shop/cart` and `/shop/checkout`.
+- `public/sitemap.xml` is generated from the paintings/CDs data. Run `npm run seo` after adding
+  products (it also runs automatically before every build). It includes product image URLs.
+- Every route gets its own title, description, canonical, Open Graph/Twitter tags and JSON-LD
+  (MusicGroup on home, CollectionPage on shop, Product on item pages). Build output includes
+  prerendered HTML for `/shop`, cart, checkout and every product URL.
+- Social preview image is `public/og-image.png` (1200×630).
+
+### Google Search Console
+
+1. Deploy the site, then add `https://vark98.com` as a Domain property (DNS verification) or a URL
+   prefix property using the HTML tag in `index.html` (`<!-- Google Search Console: ... -->`).
+2. Submit `https://vark98.com/sitemap.xml` in GSC → Sitemaps.
+3. Use GSC URL Inspection on `/` and a product URL to confirm the rendered HTML and structured data.

@@ -5,6 +5,13 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Serve the prerendered shop HTML first (it has shop-specific SEO tags).
+# Netlify also resolves the other prerendered *.html route files automatically.
+[[redirects]]
+  from = "/shop"
+  to = "/shop.html"
+  status = 200
+
 # Single-page app fallback
 [[redirects]]
   from = "/*"
