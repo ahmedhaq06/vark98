@@ -65,7 +65,7 @@ function ieAddress(path, category) {
   if (path === '/shop/cart') return 'http://www.vark98.com/shop/cart.asp';
   if (path === '/shop/checkout') return 'http://www.vark98.com/shop/checkout.asp';
   if (path.startsWith('/shop/item/')) return `http://www.vark98.com${path}.htm`;
-  return category === 'all' ? 'http://www.vark98.com/shop/index.htm' : `http://www.vark98.com/shop/${category}.htm`;
+  return category === 'all' ? 'http://www.vark98.com/shop/index.htm' : `http://www.vark98.comgit /shop/${category}.htm`;
 }
 
 function ProductCard({ item, inCart, onAdd, onView }) {
