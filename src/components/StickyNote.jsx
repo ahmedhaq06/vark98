@@ -32,7 +32,7 @@ export default function StickyNote() {
       </div>
       {!minimized && (
         <div className="sticky-body">
-          <p className="sticky-text">5th album SHAKTI coming out in 2027.</p>
+          <p className="sticky-text">5th album SHAKTI ! coming out in 2027.</p>
           <span className="sticky-sign">— VARK</span>
         </div>
       )}

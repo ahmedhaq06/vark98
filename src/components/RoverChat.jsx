@@ -5,7 +5,7 @@ const LINES = [
   'VARK your way through LAD!',
   'BOUND4LOVE music video OUT NOW!',
   '4 beautiful VARK albums for the world!',
-  "VARK is VARKIN' on the 5th album SHAKTI wait for the new world!",
+  "VARK is VARKIN' on the 5th album SHAKTI ! wait for the new world!",
   'We are getting the payment gateways fixed, nothing for sale at the moment!',
 ];
 
